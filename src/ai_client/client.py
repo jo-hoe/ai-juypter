@@ -26,13 +26,19 @@ def _build_sdk_messages(
     messages: list[ChatMessage],
 ) -> list[anthropic.types.MessageParam]:
     """Convert ``ChatMessage`` objects to the SDK's wire format."""
-    return [
-        anthropic.types.MessageParam(
-            role=cast(Literal["user", "assistant"], msg.role),
-            content=msg.content,
-        )
-        for msg in messages
-    ]
+    result: list[anthropic.types.MessageParam] = []
+    for msg in messages:
+        role = cast(Literal["user", "assistant"], msg.role)
+        if role == "user":
+            param: anthropic.types.MessageParam = anthropic.types.UserMessageParam(
+                role="user", content=msg.content
+            )
+        else:
+            param = anthropic.types.AssistantMessageParam(
+                role="assistant", content=msg.content
+            )
+        result.append(param)
+    return result
 
 
 class AIClient:
